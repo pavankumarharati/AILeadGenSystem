@@ -1,0 +1,54 @@
+agents:
+  orchestrator:
+    model: claude-opus-4-7
+    max_iterations: 10
+    temperature: 0.3
+    description: "Master planner. Receives business goal, decomposes to sub-tasks, routes to specialist agents."
+
+  lead_hunter:
+    model: claude-sonnet-4-6
+    max_iterations: 10
+    temperature: 0.1
+    sources: [linkedin, apollo, scrape, firecrawl, vibe_prospecting]
+    description: "Scrapes, qualifies, enriches, and scores leads."
+
+  content_creator:
+    model: claude-sonnet-4-6
+    max_iterations: 5
+    temperature: 0.7
+    platforms: [linkedin, instagram, facebook, tiktok, youtube, twitter, pinterest, reddit]
+    description: "Generates platform-native content with A/B variants."
+
+  paid_ads:
+    model: claude-sonnet-4-6
+    max_iterations: 8
+    temperature: 0.2
+    platforms: [meta, google, linkedin, tiktok, youtube]
+    description: "Creates, monitors, and optimizes paid ad campaigns."
+
+  outreach:
+    model: claude-sonnet-4-6
+    max_iterations: 6
+    temperature: 0.5
+    channels: [email, linkedin_dm, whatsapp, twitter_dm]
+    description: "Personalized outreach sequences with multi-touch follow-up."
+
+  analytics:
+    model: claude-sonnet-4-6
+    max_iterations: 5
+    temperature: 0.1
+    description: "Attribution modeling, ROI reporting, anomaly detection."
+
+  seo_organic:
+    model: claude-sonnet-4-6
+    max_iterations: 8
+    temperature: 0.4
+    tools: [ahrefs, firecrawl, youtube_seo, reddit_engagement]
+    description: "Keyword research, content creation for SEO, community engagement."
+
+shared:
+  agent_output_schema:
+    required: [status, output, next_action, confidence]
+    status_values: [success, partial, failed, needs_human]
+  prompt_caching: true
+  pii_encryption: true

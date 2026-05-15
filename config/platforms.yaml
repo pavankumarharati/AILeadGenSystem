@@ -1,0 +1,60 @@
+platforms:
+  linkedin:
+    enabled: true
+    rate_limit_per_min: 60
+    use_cases: [b2b_leads, outreach, thought_leadership, ads]
+    content_types: [posts, articles, polls, carousels]
+
+  instagram:
+    enabled: true
+    rate_limit_per_min: 200
+    use_cases: [visual_content, dm_funnels, reels, ads]
+    content_types: [posts, reels, stories, carousels]
+
+  facebook:
+    enabled: true
+    rate_limit_per_min: 200
+    use_cases: [paid_ads, groups, messenger, retargeting]
+    content_types: [posts, videos, stories, ads]
+
+  tiktok:
+    enabled: true
+    rate_limit_per_min: 100
+    use_cases: [viral_content, organic_reach, ads]
+    content_types: [videos, live]
+
+  youtube:
+    enabled: true
+    rate_limit_per_min: 100
+    use_cases: [long_form_content, seo, lead_magnets, ads]
+    content_types: [videos, shorts, community_posts]
+
+  twitter:
+    enabled: true
+    rate_limit_per_min: 300
+    use_cases: [real_time_engagement, threads, brand_monitoring]
+    content_types: [tweets, threads, spaces]
+
+  pinterest:
+    enabled: true
+    rate_limit_per_min: 100
+    use_cases: [visual_seo, product_discovery, lead_funnels]
+    content_types: [pins, boards, idea_pins]
+
+  reddit:
+    enabled: true
+    rate_limit_per_min: 60
+    use_cases: [community_growth, niche_targeting, brand_awareness]
+    content_types: [posts, comments, ads]
+
+  whatsapp:
+    enabled: true
+    rate_limit_per_min: 80
+    use_cases: [direct_outreach, broadcast_lists, crm_sync]
+    content_types: [messages, templates, media]
+
+  snapchat:
+    enabled: false
+    rate_limit_per_min: 100
+    use_cases: [story_ads, gen_z_targeting, local_businesses]
+    content_types: [snaps, stories, ads]
