@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.aiLeadGenSystem.watchdog</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/pavanharati/Documents/AILeadGenSystem/.venv/bin/python</string>
+    <string>/Users/pavanharati/Documents/AILeadGenSystem/scripts/watchdog.py</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/pavanharati/Documents/AILeadGenSystem</string>
+
+  <!-- Run every 5 minutes (300 seconds) -->
+  <key>StartInterval</key>
+  <integer>300</integer>
+
+  <!-- Also run immediately on load -->
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/Users/pavanharati/Documents/AILeadGenSystem/logs/watchdog.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/pavanharati/Documents/AILeadGenSystem/logs/watchdog_err.log</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>/Users/pavanharati</string>
+  </dict>
+</dict>
+</plist>

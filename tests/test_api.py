@@ -2,6 +2,7 @@
 Smoke tests — no DB, no external API keys needed for most.
 Run: .venv/bin/pytest tests/test_api.py -v
 """
+import uuid
 import pytest
 from httpx import AsyncClient, ASGITransport
 from api.main import app
@@ -46,8 +47,9 @@ async def test_root(client):
 
 
 async def test_register(client):
+    unique_email = f"newuser-{uuid.uuid4().hex[:8]}@example.com"
     r = await client.post("/api/v1/auth/register", json={
-        "email": "newuser@example.com",
+        "email": unique_email,
         "password": "password123",
         "plan": "starter",
     })
@@ -122,9 +124,9 @@ async def test_capture_lead(client):
     assert r.json()["status"] == "captured"
 
 
-async def test_list_leads(client):
-    await client.post("/api/v1/leads/capture", json={"name": "Bob", "email": "bob@example.com"})
-    r = await client.get("/api/v1/leads/")
+async def test_list_leads(auth_client):
+    await auth_client.post("/api/v1/leads/capture", json={"name": "Bob", "email": "bob@example.com"})
+    r = await auth_client.get("/api/v1/leads/")
     assert r.status_code == 200
     assert isinstance(r.json(), list)
 

@@ -31,3 +31,6 @@ tools/*/node_modules/
 # Playwright
 .playwright-mcp/
 landing.png
+
+# Watchdog logs
+logs/*.log

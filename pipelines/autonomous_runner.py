@@ -58,6 +58,7 @@ async def run_autonomous(
                 platforms=platforms,
                 owner_email=owner_email,
                 workspace_id=workspace_id,
+                job_id=job_id,
                 on_step_complete=lambda step, state: asyncio.create_task(
                     _update_job(db_session_factory, job_id, {
                         "current_step": state.get("current_step", step),

@@ -6,7 +6,7 @@ from models.base import Base, TimestampMixin
 class Lead(Base, TimestampMixin):
     __tablename__ = "leads"
 
-    workspace_id = Column(UUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=False)
+    workspace_id = Column(UUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=True)
     project_id = Column(UUID(as_uuid=True), ForeignKey("projects.id"))
 
     # identity

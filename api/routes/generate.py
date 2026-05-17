@@ -97,6 +97,20 @@ async def get_status(job_id: str, db: AsyncSession = Depends(get_db)):
     }
 
 
+@router.get("/status/{job_id}/landing-page")
+async def get_landing_page(job_id: str, db: AsyncSession = Depends(get_db)):
+    from fastapi.responses import HTMLResponse
+    try:
+        result = await db.execute(select(Job).where(Job.id == uuid.UUID(job_id)))
+        job = result.scalar_one_or_none()
+    except Exception:
+        raise HTTPException(404, "Invalid job ID")
+    if not job:
+        raise HTTPException(404, "Job not found")
+    html = (job.landing_page or {}).get("html", "<html><body><h1>Landing page not yet generated</h1></body></html>")
+    return HTMLResponse(content=html)
+
+
 @router.get("/list")
 async def list_jobs(user: dict = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(

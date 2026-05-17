@@ -1,9 +1,9 @@
 """
-Vibiz-style flow: URL/description → brand → creatives → landing page → campaigns → scheduled posts → LIVE
+Vibiz-style flow: URL/description → brand → creatives → images → landing page → campaigns → posts → LIVE
 
 State machine:
-  input → brand_extract → generate_creatives → build_landing_page
-        → launch_campaigns → schedule_posts → done
+  input → brand_extract → generate_creatives → generate_images
+        → build_landing_page → launch_campaigns → schedule_posts → done
 """
 from __future__ import annotations
 from typing import TypedDict, Annotated
@@ -19,10 +19,11 @@ class VibizState(TypedDict):
     platforms: list[str]
     owner_email: str
     workspace_id: str
+    job_id: str
 
     # outputs built up through nodes
     brand_kit: dict
-    creatives: dict
+    creatives: dict   # includes creatives.images after generate_images node
     landing_page: dict
     campaigns: dict
     schedule: dict
@@ -65,15 +66,35 @@ async def generate_creatives_node(state: VibizState) -> dict:
         return {"errors": [f"generate_creatives: {result.output}"], "current_step": "failed"}
     return {
         "creatives": result.output,
-        "current_step": "build_landing_page",
+        "current_step": "generate_images",
         "completed_steps": ["generate_creatives"],
+    }
+
+
+async def generate_images_node(state: VibizState) -> dict:
+    from agents.image_generator_agent import ImageGeneratorAgent
+    agent = ImageGeneratorAgent()
+    result = await agent.run({
+        "brand_kit": state.get("brand_kit", {}),
+        "creatives": state.get("creatives", {}),
+        "job_id": state.get("job_id", "unknown"),
+    })
+    # Merge images into existing creatives dict (non-destructive)
+    updated_creatives = {**state.get("creatives", {}), "images": result.output.get("images", {})}
+    return {
+        "creatives": updated_creatives,
+        "current_step": "build_landing_page",
+        "completed_steps": ["generate_images"],
     }
 
 
 async def build_landing_page_node(state: VibizState) -> dict:
     from agents.landing_page_builder import LandingPageBuilderAgent
     agent = LandingPageBuilderAgent()
-    result = await agent.run({"brand_kit": state["brand_kit"]})
+    result = await agent.run({
+        "brand_kit": state["brand_kit"],
+        "images": state.get("creatives", {}).get("images", {}),
+    })
     if result.status == "failed":
         return {"errors": [f"build_landing_page: {result.output}"], "current_step": "failed"}
     return {
@@ -122,9 +143,10 @@ def route(state: VibizState) -> str:
         return END
     routing = {
         "generate_creatives": "generate_creatives",
+        "generate_images":    "generate_images",
         "build_landing_page": "build_landing_page",
-        "launch_campaigns": "launch_campaigns",
-        "schedule_posts": "schedule_posts",
+        "launch_campaigns":   "launch_campaigns",
+        "schedule_posts":     "schedule_posts",
         "done": END,
     }
     return routing.get(step, END)
@@ -135,17 +157,19 @@ def route(state: VibizState) -> str:
 def build_vibiz_graph() -> StateGraph:
     graph = StateGraph(VibizState)
 
-    graph.add_node("brand_extract", brand_extract_node)
+    graph.add_node("brand_extract",      brand_extract_node)
     graph.add_node("generate_creatives", generate_creatives_node)
+    graph.add_node("generate_images",    generate_images_node)
     graph.add_node("build_landing_page", build_landing_page_node)
-    graph.add_node("launch_campaigns", launch_campaigns_node)
-    graph.add_node("schedule_posts", schedule_posts_node)
+    graph.add_node("launch_campaigns",   launch_campaigns_node)
+    graph.add_node("schedule_posts",     schedule_posts_node)
 
     graph.set_entry_point("brand_extract")
-    graph.add_conditional_edges("brand_extract", route)
+    graph.add_conditional_edges("brand_extract",      route)
     graph.add_conditional_edges("generate_creatives", route)
+    graph.add_conditional_edges("generate_images",    route)
     graph.add_conditional_edges("build_landing_page", route)
-    graph.add_conditional_edges("launch_campaigns", route)
+    graph.add_conditional_edges("launch_campaigns",   route)
     graph.add_edge("schedule_posts", END)
 
     return graph.compile()
@@ -161,6 +185,7 @@ async def run_vibiz(
     platforms: list[str] | None = None,
     owner_email: str = "",
     workspace_id: str = "",
+    job_id: str = "",
     on_step_complete=None,
 ) -> dict:
     """Entry point: fire once, get everything back. Calls on_step_complete after each node."""
@@ -171,6 +196,7 @@ async def run_vibiz(
         "platforms": platforms or ["meta", "google", "linkedin", "tiktok"],
         "owner_email": owner_email,
         "workspace_id": workspace_id,
+        "job_id": job_id,
         "brand_kit": {},
         "creatives": {},
         "landing_page": {},
@@ -181,11 +207,13 @@ async def run_vibiz(
         "completed_steps": [],
     }
 
-    # Stream through nodes so we can fire on_step_complete callbacks
     final_state = initial_state.copy()
     async for step_output in vibiz_graph.astream(initial_state):
         for node_name, node_state in step_output.items():
+            existing_steps = final_state.get("completed_steps", [])
             final_state.update(node_state)
+            if "completed_steps" in node_state:
+                final_state["completed_steps"] = existing_steps + node_state["completed_steps"]
             if on_step_complete:
                 try:
                     on_step_complete(node_name, final_state)
@@ -193,12 +221,12 @@ async def run_vibiz(
                     pass
 
     return {
-        "brand_kit": final_state.get("brand_kit"),
-        "creatives": final_state.get("creatives"),
-        "landing_page": final_state.get("landing_page"),
-        "campaigns": final_state.get("campaigns"),
-        "schedule": final_state.get("schedule"),
+        "brand_kit":       final_state.get("brand_kit"),
+        "creatives":       final_state.get("creatives"),
+        "landing_page":    final_state.get("landing_page"),
+        "campaigns":       final_state.get("campaigns"),
+        "schedule":        final_state.get("schedule"),
         "completed_steps": final_state.get("completed_steps", []),
-        "errors": final_state.get("errors", []),
+        "errors":          final_state.get("errors", []),
         "status": "complete" if not final_state.get("errors") else "partial",
     }

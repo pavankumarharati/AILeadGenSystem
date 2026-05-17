@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-leadgen}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-leadgen}
@@ -19,16 +20,23 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - leadgen
 
   api:
     build: .
+    restart: unless-stopped
     command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
     env_file: .env
     ports:
@@ -37,19 +45,28 @@ services:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     volumes:
       - .:/app
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
     networks:
       - leadgen
 
   celery-worker:
     build: .
+    restart: unless-stopped
     command: celery -A pipelines.celery_app worker --loglevel=info --concurrency=4
     env_file: .env
     depends_on:
-      - redis
-      - postgres
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
     volumes:
       - .:/app
     networks:
@@ -57,10 +74,12 @@ services:
 
   celery-beat:
     build: .
+    restart: unless-stopped
     command: celery -A pipelines.celery_app beat --loglevel=info
     env_file: .env
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     volumes:
       - .:/app
     networks:
