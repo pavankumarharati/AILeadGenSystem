@@ -1,13 +1,12 @@
 from sqlalchemy import Column, String, JSON, Float, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID
-from models.base import Base, TimestampMixin
+from models.base import Base, TimestampMixin, GUID
 
 
 class Lead(Base, TimestampMixin):
     __tablename__ = "leads"
 
-    workspace_id = Column(UUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=True)
-    project_id = Column(UUID(as_uuid=True), ForeignKey("projects.id"))
+    workspace_id = Column(GUID(), ForeignKey("workspaces.id"), nullable=True)
+    project_id = Column(GUID(), ForeignKey("projects.id"))
 
     # identity
     name = Column(String(255))

@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
-import { Check, Zap, Star } from 'lucide-react'
+import { Check, Zap, AlertCircle } from 'lucide-react'
 import api from '../api'
 import { useState } from 'react'
 
@@ -25,23 +24,26 @@ const PLANS = [
 export default function Pricing() {
   const { user } = useAuth()
   const [loading, setLoading] = useState('')
+  const [err, setErr] = useState('')
 
   async function upgrade(planId) {
     setLoading(planId)
+    setErr('')
     try {
       const { data } = await api.post(`/stripe/checkout/${planId}`)
       if (data.checkout_url && !data.checkout_url.includes('not-configured')) {
-        window.location.href = data.checkout_url
+        window.location.assign(data.checkout_url)
       } else {
-        alert(`Stripe not configured yet.\nPlan: ${planId} · $${PLANS.find(p => p.id === planId)?.price}/mo\n\nSet STRIPE_SECRET_KEY and STRIPE_PRICE_* in .env to enable payments.`)
+        setErr(`Stripe not configured yet. Set STRIPE_SECRET_KEY and STRIPE_PRICE_* in .env to enable payments.`)
       }
     } catch (e) {
-      alert(e.response?.data?.detail || 'Upgrade failed')
+      setErr(e.response?.data?.detail || 'Upgrade failed')
     } finally { setLoading('') }
   }
 
   return (
     <div>
+      {err && <div style={{ display: 'flex', gap: 8, alignItems: 'center', background: '#2d0505', border: '1px solid #7f1d1d', borderRadius: 8, padding: '0.75rem', marginBottom: '1.5rem', color: '#f87171', fontSize: '0.875rem', maxWidth: 900, margin: '0 auto 1.5rem' }}><AlertCircle size={16} />{err}</div>}
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
         <h1 style={{ fontSize: '1.8rem', fontWeight: 700, color: '#f1f5f9', marginBottom: 8 }}>Choose your plan</h1>
         <p style={{ color: '#64748b' }}>vs $5,000/mo marketing agency. No contracts. Cancel anytime.</p>

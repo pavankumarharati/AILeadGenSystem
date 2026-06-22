@@ -2,12 +2,14 @@ from fastapi import APIRouter, Request, HTTPException, Header, Depends
 from pydantic import BaseModel
 from typing import Optional
 from integrations.stripe.plans import PLANS, get_plan
-from auth.deps import get_current_user
+from auth.deps import get_current_user, get_current_workspace
+from models.workspace import Workspace
 import os
 
 router = APIRouter(prefix="/api/v1/stripe", tags=["stripe"])
 
 BASE_URL = os.environ.get("APP_BASE_URL", "http://localhost:8000")
+FRONTEND_BASE_URL = os.environ.get("FRONTEND_BASE_URL", "http://localhost:5173")
 
 
 @router.get("/plans")
@@ -21,24 +23,22 @@ async def list_plans():
 async def checkout_plan(
     plan_name: str,
     user: dict = Depends(get_current_user),
+    workspace: Workspace = Depends(get_current_workspace),
 ):
     """One-click plan upgrade — returns Stripe checkout URL."""
     plan = get_plan(plan_name)
+    if plan_name not in PLANS:
+        raise HTTPException(404, "Unknown plan")
     if not plan["stripe_price_id"]:
-        # Stripe not configured — return mock for dev
-        return {
-            "checkout_url": f"{BASE_URL}/stripe-not-configured",
-            "plan": plan_name,
-            "price_usd": plan["price_usd"],
-            "note": "Set STRIPE_PRICE_{PLAN} env vars to enable real checkout",
-        }
+        raise HTTPException(503, f"Stripe price for {plan_name} is not configured")
     from integrations.stripe.client import create_subscription_session
     try:
         session = await create_subscription_session(
             price_id=plan["stripe_price_id"],
-            success_url=f"{BASE_URL}/dashboard?upgraded={plan_name}",
-            cancel_url=f"{BASE_URL}/pricing",
+            success_url=f"{FRONTEND_BASE_URL}/dashboard?checkout=success&plan={plan_name}",
+            cancel_url=f"{FRONTEND_BASE_URL}/pricing?checkout=cancelled",
             customer_email=user.get("email"),
+            metadata={"workspace_id": str(workspace.id), "user_id": user.get("sub", ""), "plan": plan_name},
         )
         return session
     except Exception as e:
@@ -55,7 +55,7 @@ async def create_checkout(
     from integrations.stripe.client import create_checkout_session
     try:
         session = await create_checkout_session(
-            product_name=body.get("product_name", "AILeadGenSystem"),
+            product_name=body.get("product_name", "AI Growth OS"),
             price_cents=body.get("price_cents", 9900),
             success_url=body.get("success_url", f"{BASE_URL}/dashboard"),
             cancel_url=body.get("cancel_url", f"{BASE_URL}/pricing"),

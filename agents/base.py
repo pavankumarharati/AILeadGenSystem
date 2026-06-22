@@ -3,7 +3,8 @@ from typing import Any
 from pydantic import BaseModel
 import logging
 import os
-import time
+import asyncio
+import threading
 
 log = logging.getLogger(__name__)
 
@@ -70,6 +71,9 @@ class BaseAgent(ABC):
 
         raise RuntimeError("No LLM available. Set GROQ_API_KEY in .env.")
 
+    async def _acall(self, messages: list, system: str, tools: list | None = None) -> str:
+        return await asyncio.to_thread(self._call, messages, system, tools)
+
     def _call_gemini(self, messages: list, system: str) -> str:
         from google.genai import types
 
@@ -103,7 +107,7 @@ class BaseAgent(ABC):
                     m = re.search(r"retryDelay.*?(\d+)s", msg)
                     wait = int(m.group(1)) + 1 if m else delay
                     log.warning("Gemini transient 429 — waiting %ds", wait)
-                    time.sleep(wait)
+                    threading.Event().wait(wait)
                     continue
                 raise
 

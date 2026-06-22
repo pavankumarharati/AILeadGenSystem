@@ -67,7 +67,7 @@ Distribute budget optimally. Start with Meta + Google.
 Target ICP from brand kit."""
 
         messages = [{"role": "user", "content": prompt}]
-        raw = self._call(messages, SYSTEM)
+        raw = await self._acall(messages, SYSTEM)
 
         try:
             match = re.search(r"\{.*\}", raw, re.DOTALL)

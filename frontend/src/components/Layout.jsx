@@ -1,13 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
-import { Zap, LayoutDashboard, Rocket, Users, Megaphone, Calendar, Settings, LogOut, CreditCard, ChevronRight } from 'lucide-react'
+import { Zap, LayoutDashboard, Settings, LogOut, CreditCard, Send } from 'lucide-react'
 
 const NAV = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/generate', icon: Rocket, label: 'Generate' },
-  { to: '/leads', icon: Users, label: 'Leads' },
-  { to: '/campaigns', icon: Megaphone, label: 'Campaigns' },
-  { to: '/schedule', icon: Calendar, label: 'Schedule' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Growth OS' },
+  { to: '/outbound', icon: Send, label: 'Outbound Audits' },
   { to: '/pricing', icon: CreditCard, label: 'Upgrade' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
@@ -30,7 +27,7 @@ export default function Layout({ children }) {
             <div style={{ width: 32, height: 32, borderRadius: 8, background: 'linear-gradient(135deg,#6366f1,#4f46e5)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Zap size={16} color="white" />
             </div>
-            <span style={{ fontWeight: 700, fontSize: '0.95rem', color: '#f1f5f9' }}>AILeadGen</span>
+            <span style={{ fontWeight: 700, fontSize: '0.95rem', color: '#f1f5f9' }}>AI Growth OS</span>
           </div>
         </div>
 

@@ -37,6 +37,7 @@ async def create_subscription_session(
     success_url: str,
     cancel_url: str,
     customer_email: str | None = None,
+    metadata: dict | None = None,
 ) -> dict:
     session = stripe.checkout.Session.create(
         payment_method_types=["card"],
@@ -45,6 +46,8 @@ async def create_subscription_session(
         success_url=success_url,
         cancel_url=cancel_url,
         customer_email=customer_email,
+        metadata=metadata or {},
+        subscription_data={"metadata": metadata or {}},
     )
     return {"session_id": session.id, "checkout_url": session.url}
 

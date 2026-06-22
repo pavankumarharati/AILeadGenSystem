@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../AuthContext'
-import { User, Key, Bell, Globe, Trash2, Save, CheckCircle } from 'lucide-react'
+import { User, Key, Globe, Trash2, Save, CheckCircle } from 'lucide-react'
 
 const PLATFORMS = [
   { id: 'linkedin', label: 'LinkedIn', connected: true, color: '#0077b5' },
@@ -14,7 +14,7 @@ const PLATFORMS = [
 export default function Settings() {
   const { user } = useAuth()
   const [saved, setSaved] = useState(false)
-  const [profile, setProfile] = useState({ full_name: 'Pavan Harati', email: user?.email || '', company: 'AILeadGen', website: '' })
+  const [profile, setProfile] = useState({ full_name: 'Pavan Harati', email: user?.email || '', company: 'AI Growth OS', website: '' })
   const [apis, setApis] = useState({ firecrawl: '', posthog: '', sentry: '' })
 
   function save() { setSaved(true); setTimeout(() => setSaved(false), 2000) }

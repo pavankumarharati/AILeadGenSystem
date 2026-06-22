@@ -110,7 +110,7 @@ Generate 2 UGC video briefs.
 All copy must reflect the brand voice and speak directly to their target audience's pain points."""
 
         messages = [{"role": "user", "content": prompt}]
-        raw = self._call(messages, SYSTEM)
+        raw = await self._acall(messages, SYSTEM)
 
         try:
             match = re.search(r"\{.*\}", raw, re.DOTALL)

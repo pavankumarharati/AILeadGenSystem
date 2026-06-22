@@ -19,6 +19,8 @@ from api.routes.leads import router as leads_router
 from api.routes.stripe_routes import router as stripe_router
 from api.routes.auth import router as auth_router
 from api.routes.health import router as health_router
+from api.routes.growth_os import router as growth_os_router
+from api.routes.outbound import router as outbound_router
 from core.observability import init_sentry, init_posthog
 
 limiter = Limiter(key_func=get_remote_address)
@@ -86,22 +88,38 @@ async def _recover_orphaned_jobs():
 
 def _validate_env():
     warnings = []
+    errors = []
+    is_prod = os.environ.get("APP_ENV", "development").lower() == "production"
     if not os.environ.get("GOOGLE_API_KEY"):
-        warnings.append("GOOGLE_API_KEY missing — AI agents disabled")
+        (errors if is_prod else warnings).append("GOOGLE_API_KEY missing — AI agents disabled")
     if not os.environ.get("JWT_SECRET") or os.environ.get("JWT_SECRET") == "change-me-in-prod-use-openssl-rand-hex-32":
-        warnings.append("JWT_SECRET using default — set a real secret before prod")
+        (errors if is_prod else warnings).append("JWT_SECRET using default — set a real secret before prod")
+    if is_prod and not os.environ.get("DATABASE_URL"):
+        errors.append("DATABASE_URL missing")
+    if is_prod and not os.environ.get("REDIS_URL"):
+        errors.append("REDIS_URL missing")
     if not os.environ.get("STRIPE_SECRET_KEY"):
-        warnings.append("STRIPE_SECRET_KEY missing — payments disabled")
+        (errors if is_prod else warnings).append("STRIPE_SECRET_KEY missing — payments disabled")
+    if is_prod and not os.environ.get("STRIPE_WEBHOOK_SECRET"):
+        errors.append("STRIPE_WEBHOOK_SECRET missing")
+    if is_prod:
+        for key in ("STRIPE_PRICE_STARTER", "STRIPE_PRICE_PRO", "STRIPE_PRICE_AGENCY"):
+            if not os.environ.get(key):
+                errors.append(f"{key} missing")
+        if os.environ.get("ALLOWED_ORIGINS", "*") == "*":
+            errors.append("ALLOWED_ORIGINS cannot be '*' in production")
     for w in warnings:
         print(f"[WARN] {w}")
+    if errors:
+        raise RuntimeError("Unsafe production configuration: " + "; ".join(errors))
 
 
 ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
 
 app = FastAPI(
-    title="AILeadGenSystem",
-    description="AI-agentic one-stop marketing & lead generation — Vibiz-style, open source",
-    version="0.3.0",
+    title="AI Growth OS",
+    description="Operator MVP for local SEO, AEO, GEO, VSO, ads, social, analytics, and daily growth recommendations",
+    version="0.4.0",
     lifespan=lifespan,
 )
 
@@ -112,7 +130,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -137,20 +155,33 @@ app.include_router(brand_router)
 app.include_router(campaigns_router)
 app.include_router(leads_router)
 app.include_router(stripe_router)
+app.include_router(growth_os_router)
+app.include_router(outbound_router)
 
 
 @app.get("/")
 async def root():
     return {
-        "name": "AILeadGenSystem",
-        "tagline": "No leads = No business. Solved.",
-        "version": "0.3.0",
+        "name": "AI Growth OS",
+        "tagline": "One client URL to a structured growth operating workspace.",
+        "version": "0.4.0",
         "auth": {
             "register": "POST /api/v1/auth/register",
             "login": "POST /api/v1/auth/login",
             "me": "GET /api/v1/auth/me",
         },
         "endpoints": {
+            "growth_dashboard": "GET /api/dashboard",
+            "create_client": "POST /api/clients",
+            "generate_growth_plan": "POST /api/clients/{id}/generate-growth-plan",
+            "ingest_growth_analytics": "POST /api/clients/{id}/analytics",
+            "dispatch_scheduled_action": "POST /api/clients/{id}/scheduled-actions/{action_id}/dispatch",
+            "growth_integration_webhook": "POST /api/clients/{id}/integrations/webhook",
+            "outbound_dashboard": "GET /api/outbound",
+            "create_prospect": "POST /api/outbound/prospects",
+            "import_prospects": "POST /api/outbound/prospects/import",
+            "generate_audit": "POST /api/outbound/prospects/{id}/audit",
+            "generate_outreach_draft": "POST /api/outbound/prospects/{id}/outreach-draft",
             "generate_everything": "POST /api/v1/generate/",
             "extract_brand": "POST /api/v1/brand/extract",
             "build_landing_page": "POST /api/v1/brand/landing-page",

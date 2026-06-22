@@ -17,7 +17,7 @@ Return JSON: {status, output: {campaigns, budget_plan, creative_briefs}, confide
 class PaidAdsAgent(BaseAgent):
     async def run(self, task: dict) -> AgentOutput:
         messages = [{"role": "user", "content": str(task)}]
-        result = self._call(messages, SYSTEM)
+        result = await self._acall(messages, SYSTEM)
         return AgentOutput(
             status="success",
             output=result,

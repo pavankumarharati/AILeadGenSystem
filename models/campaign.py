@@ -1,13 +1,12 @@
 from sqlalchemy import Column, String, JSON, Boolean, ForeignKey, Float
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
-from models.base import Base, TimestampMixin
+from models.base import Base, TimestampMixin, GUID
 
 
 class Campaign(Base, TimestampMixin):
     __tablename__ = "campaigns"
 
-    project_id = Column(UUID(as_uuid=True), ForeignKey("projects.id"), nullable=False)
+    project_id = Column(GUID(), ForeignKey("projects.id"), nullable=False)
     platform = Column(String(50), nullable=False)  # meta|google|linkedin|tiktok|youtube
     name = Column(String(255))
     objective = Column(String(100))  # LEAD_GENERATION|CONVERSIONS|AWARENESS
@@ -25,7 +24,7 @@ class Campaign(Base, TimestampMixin):
 class AdSet(Base, TimestampMixin):
     __tablename__ = "ad_sets"
 
-    campaign_id = Column(UUID(as_uuid=True), ForeignKey("campaigns.id"), nullable=False)
+    campaign_id = Column(GUID(), ForeignKey("campaigns.id"), nullable=False)
     name = Column(String(255))
     status = Column(String(50), default="draft")
     targeting = Column(JSON, default=dict)
@@ -40,7 +39,7 @@ class AdSet(Base, TimestampMixin):
 class Creative(Base, TimestampMixin):
     __tablename__ = "creatives"
 
-    ad_set_id = Column(UUID(as_uuid=True), ForeignKey("ad_sets.id"))
+    ad_set_id = Column(GUID(), ForeignKey("ad_sets.id"))
     platform = Column(String(50))
     format = Column(String(100))  # single_image|carousel|video|ugc
     variant = Column(String(10))  # A|B
@@ -58,7 +57,7 @@ class Creative(Base, TimestampMixin):
 class ScheduledPost(Base, TimestampMixin):
     __tablename__ = "scheduled_posts"
 
-    project_id = Column(UUID(as_uuid=True), ForeignKey("projects.id"), nullable=False)
+    project_id = Column(GUID(), ForeignKey("projects.id"), nullable=False)
     platform = Column(String(50), nullable=False)
     variant = Column(String(10))
     content = Column(JSON, nullable=False)  # full post content

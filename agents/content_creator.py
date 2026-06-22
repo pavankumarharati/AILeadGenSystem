@@ -22,7 +22,7 @@ class ContentCreatorAgent(BaseAgent):
                 "content": f"Platform: {platform}\nTask: {task.get('brief', str(task))}",
             }
         ]
-        result = self._call(messages, SYSTEM)
+        result = await self._acall(messages, SYSTEM)
         return AgentOutput(
             status="success",
             output=result,

@@ -73,6 +73,9 @@ async def run_autonomous(
                 ),
             )
 
+            if result.get("errors") or result.get("status") in {"failed", "partial"}:
+                raise RuntimeError("; ".join(result.get("errors") or ["Pipeline returned partial result"]))
+
             # success
             await _update_job(db_session_factory, job_id, {
                 "status": "complete",

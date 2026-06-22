@@ -1,6 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from typing import Optional
+from auth.deps import get_current_workspace
 
 router = APIRouter(prefix="/api/v1/campaigns", tags=["campaigns"])
 
@@ -14,7 +15,7 @@ class LaunchRequest(BaseModel):
 
 
 @router.post("/launch")
-async def launch_campaigns(req: LaunchRequest):
+async def launch_campaigns(req: LaunchRequest, _workspace=Depends(get_current_workspace)):
     from agents.campaign_launcher import CampaignLauncherAgent
     agent = CampaignLauncherAgent()
     result = await agent.run(req.model_dump())
@@ -22,8 +23,9 @@ async def launch_campaigns(req: LaunchRequest):
 
 
 @router.post("/schedule-posts")
-async def schedule_posts(payload: dict):
+async def schedule_posts(payload: dict, _workspace=Depends(get_current_workspace)):
     from agents.post_scheduler import PostSchedulerAgent
     agent = PostSchedulerAgent()
     result = await agent.run(payload)
     return result.model_dump()
+from auth.deps import get_current_workspace

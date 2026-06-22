@@ -1,7 +1,6 @@
 from sqlalchemy import Column, String, Boolean, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
-from models.base import Base, TimestampMixin
+from models.base import Base, TimestampMixin, GUID
 
 
 class User(Base, TimestampMixin):
@@ -13,4 +12,4 @@ class User(Base, TimestampMixin):
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
 
-    workspace_id = Column(UUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=True)
+    workspace_id = Column(GUID(), ForeignKey("workspaces.id"), nullable=True)

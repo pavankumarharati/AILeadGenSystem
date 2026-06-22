@@ -44,7 +44,6 @@ async def health(request: Request):
     db_status, redis_status = await asyncio.gather(
         _check_db(), _check_redis()
     )
-
     checks = {"db": db_status, "redis": redis_status}
     all_ok = all(v == "ok" for v in checks.values())
 
@@ -52,8 +51,19 @@ async def health(request: Request):
         status_code=200 if all_ok else 503,
         content={
             "status": "ok" if all_ok else "degraded",
-            "version": "0.3.0",
+            "version": "0.4.0",
             "uptime_s": int(time.time() - _START_TIME),
             "checks": checks,
         },
     )
+
+
+@router.get("/health/live")
+async def liveness():
+    return {"status": "ok", "version": "0.4.0", "uptime_s": int(time.time() - _START_TIME)}
+
+
+@router.get("/health/ready")
+@limiter.limit("120/minute")
+async def readiness(request: Request):
+    return await health(request)

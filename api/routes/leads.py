@@ -2,13 +2,16 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+import uuid
 
-from auth.deps import get_current_user
+from auth.deps import get_current_user, get_current_workspace
 from db.session import get_db
 from models.lead import Lead
+from models.workspace import Workspace
 from services.lead_notifications import notify_lead_captured
 
 router = APIRouter(prefix="/api/v1/leads", tags=["leads"])
@@ -39,13 +42,22 @@ async def capture_lead(
     """
     lead_id = None
     try:
+        workspace_uuid = None
+        if lead.workspace_id:
+            try:
+                workspace_uuid = uuid.UUID(lead.workspace_id)
+            except ValueError:
+                raise HTTPException(400, "Invalid workspace_id")
+            exists = await db.execute(select(Workspace.id).where(Workspace.id == workspace_uuid))
+            if not exists.scalar_one_or_none():
+                raise HTTPException(404, "Workspace not found")
         record = Lead(
             name=lead.name,
             email=lead.email,
             phone=lead.phone,
             company=lead.company,
             source=lead.source,
-            workspace_id=lead.workspace_id,
+            workspace_id=workspace_uuid,
             utm_source=lead.utm_source,
             utm_medium=lead.utm_medium,
             utm_campaign=lead.utm_campaign,
@@ -56,6 +68,9 @@ async def capture_lead(
         await db.commit()
         await db.refresh(record)
         lead_id = str(record.id)
+    except HTTPException:
+        await db.rollback()
+        raise
     except Exception as exc:
         logger.warning("Lead DB write failed (still notifying): %s", exc)
         await db.rollback()
@@ -66,15 +81,14 @@ async def capture_lead(
 
 @router.get("/")
 async def list_leads(
-    workspace_id: Optional[str] = None,
     status: Optional[str] = None,
     limit: int = 100,
     user: dict = Depends(get_current_user),
+    workspace: Workspace = Depends(get_current_workspace),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Lead).order_by(Lead.created_at.desc()).limit(limit)
-    if workspace_id:
-        q = q.where(Lead.workspace_id == workspace_id)
+    safe_limit = min(max(limit, 1), 500)
+    q = select(Lead).where(Lead.workspace_id == workspace.id).order_by(Lead.created_at.desc()).limit(safe_limit)
     if status:
         q = q.where(Lead.status == status)
     result = await db.execute(q)
@@ -89,6 +103,7 @@ async def list_leads(
             "source": l.source,
             "status": l.status,
             "score": l.score,
+            "icp_fit": l.icp_fit,
             "utm_source": l.utm_source,
             "utm_campaign": l.utm_campaign,
             "created_at": l.created_at.isoformat() if l.created_at else None,

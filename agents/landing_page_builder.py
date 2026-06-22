@@ -279,7 +279,7 @@ Requirements:
 Return JSON with "html" key containing the complete page."""
 
         messages = [{"role": "user", "content": prompt}]
-        raw = self._call(messages, SYSTEM)
+        raw = await self._acall(messages, SYSTEM)
 
         try:
             match = re.search(r"\{.*\}", raw, re.DOTALL)

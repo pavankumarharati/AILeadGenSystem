@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import { useAuth } from '../AuthContext'
 import api from '../api'
 import {
   Rocket, Link2, FileText, Check, Loader, AlertCircle,
@@ -37,7 +36,6 @@ const chip = (active) => ({
 
 // ── Main component ────────────────────────────────────────────────────────
 export default function Generate() {
-  const { user } = useAuth()
   const [tab, setTab] = useState('url')
   const [form, setForm] = useState({ url: '', description: '', budget: 500, platforms: ['meta', 'google', 'linkedin', 'tiktok'] })
   const [jobId, setJobId] = useState(null)
@@ -81,7 +79,6 @@ export default function Generate() {
         description: tab === 'desc' ? form.description : undefined,
         budget_usd: form.budget,
         platforms: form.platforms,
-        owner_email: user?.email,
       })
       setJobId(data.job_id)
       setJob({ status: 'running', completed_steps: [], current_step: 'brand_extract' })
@@ -225,8 +222,6 @@ function StepProgress({ job }) {
       {STEPS.map((step, i) => {
         const done = completedSteps.includes(step.key)
         const active = isRunning && !done && currentStep === step.key
-        const pending = !done && !active
-
         return (
           <div key={step.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
             <div style={{ width: 32, height: 32, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', background: done ? 'rgba(74,222,128,0.1)' : active ? 'rgba(99,102,241,0.15)' : dark.bg, border: `2px solid ${done ? dark.green : active ? dark.accent : dark.border}` }}>
@@ -392,17 +387,12 @@ function BrandKitPanel({ kit, images }) {
 
 // ── Creatives ─────────────────────────────────────────────────────────────
 function CreativesPanel({ creatives }) {
-  const [platform, setPlatform] = useState(null)
-  const [adPlatform, setAdPlatform] = useState(null)
   const social = creatives?.social_posts || {}
   const ads = creatives?.ad_creatives || {}
   const socialPlatforms = Object.keys(social)
   const adPlatforms = Object.keys(ads)
-
-  useEffect(() => {
-    if (!platform && socialPlatforms.length) setPlatform(socialPlatforms[0])
-    if (!adPlatform && adPlatforms.length) setAdPlatform(adPlatforms[0])
-  }, [])
+  const [platform, setPlatform] = useState(() => socialPlatforms[0] || null)
+  const [adPlatform, setAdPlatform] = useState(() => adPlatforms[0] || null)
 
   if (!creatives) return <Empty msg="Creatives not generated yet" />
 
@@ -463,7 +453,7 @@ function CreativesPanel({ creatives }) {
             </button>
           ))}
         </div>
-        {adPlatform && adCreatives.map((ad, i) => <AdCard key={i} ad={ad} platform={adPlatform} />)}
+        {adPlatform && adCreatives.map((ad, i) => <AdCard key={i} ad={ad} />)}
       </div>
 
       {/* UGC Briefs */}
@@ -543,7 +533,7 @@ function PostCard({ post, platform, variant }) {
   )
 }
 
-function AdCard({ ad, platform }) {
+function AdCard({ ad }) {
   return (
     <div style={{ marginTop: '1rem', background: dark.bg, borderRadius: 10, padding: '1rem', border: `1px solid ${dark.border}` }}>
       <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>

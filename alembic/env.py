@@ -10,6 +10,9 @@ from models.user import User
 from models.workspace import Workspace, BrandKit, Project
 from models.campaign import Campaign, AdSet, Creative, ScheduledPost
 from models.lead import Lead
+from models.job import Job
+from models.growth import Client, GrowthAgent, GrowthAsset, AnalyticsSignal, DailyReport, GrowthMemoryFact, ScheduledGrowthAction, GrowthIntegrationEvent
+from models.outbound import Prospect, AuditReport, OutreachDraft
 
 config = context.config
 
@@ -18,10 +21,18 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-DATABASE_URL = os.environ.get(
+def _normalize_database_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        return "postgresql+asyncpg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://") and "+asyncpg" not in url:
+        return "postgresql+asyncpg://" + url.removeprefix("postgresql://")
+    return url
+
+
+DATABASE_URL = _normalize_database_url(os.environ.get(
     "DATABASE_URL",
     "postgresql+asyncpg://leadgen:leadgen@localhost:5432/leadgen"
-)
+))
 config.set_main_option("sqlalchemy.url", DATABASE_URL)
 
 

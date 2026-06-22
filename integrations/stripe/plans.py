@@ -53,3 +53,12 @@ PLANS = {
 
 def get_plan(plan_name: str) -> dict:
     return PLANS.get(plan_name, PLANS["starter"])
+
+
+def get_plan_by_price_id(price_id: str | None) -> tuple[str, dict] | tuple[None, None]:
+    if not price_id:
+        return None, None
+    for name, plan in PLANS.items():
+        if plan.get("stripe_price_id") == price_id:
+            return name, plan
+    return None, None

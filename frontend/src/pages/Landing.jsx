@@ -1,154 +1,111 @@
 import { Link } from 'react-router-dom'
-import { Zap, Target, BarChart3, Users, Globe, Shield, ArrowRight, Check, Star } from 'lucide-react'
+import { ArrowRight, Bot, CalendarCheck, Check, FileSearch, Globe2, MessageSquare, Star, TrendingUp, Zap } from 'lucide-react'
 
-const FEATURES = [
-  { icon: Zap, title: 'One API Call → Full Stack', desc: 'Brand kit, landing page, ad campaigns, post schedule, lead capture — all in one shot.' },
-  { icon: Target, title: 'AI Lead Scraping', desc: 'Find, enrich, and score leads automatically using Firecrawl + AI qualification.' },
-  { icon: BarChart3, title: 'Multi-Platform Campaigns', desc: 'Meta, Google, LinkedIn, TikTok, Instagram — launched simultaneously with one click.' },
-  { icon: Users, title: 'Built-in CRM', desc: 'Capture, track, and score every lead. Full attribution from ad click to customer.' },
-  { icon: Globe, title: '10 Social Platforms', desc: 'LinkedIn, Instagram, TikTok, Twitter, Facebook, Pinterest, Reddit, YouTube, WhatsApp, Snapchat.' },
-  { icon: Shield, title: 'Open Source', desc: 'Self-hosted or cloud. Your data, your infrastructure, your moat.' },
+const pillars = [
+  { icon: Globe2, title: 'AI Website', text: 'Fast local website, service pages, lead capture, reviews, click-to-call, and conversion paths.' },
+  { icon: MessageSquare, title: 'AI Reception', text: 'Capture inquiries, answer common questions, follow up fast, and route booking opportunities.' },
+  { icon: TrendingUp, title: 'AI Growth', text: 'Improve Google and AI search visibility, content, reviews, follow-ups, and weekly reporting.' },
 ]
 
-const PLANS = [
-  { name: 'Starter', price: 99, credits: 50, platforms: 5, features: ['50 AI campaigns/mo', '5 platforms', 'Lead capture', 'Email support'], cta: 'Start Free Trial' },
-  { name: 'Pro', price: 249, credits: 250, platforms: 10, features: ['250 AI campaigns/mo', 'All 10 platforms', 'Lead scraping + enrichment', 'Competitor analysis', 'Priority support'], cta: 'Get Pro', popular: true },
-  { name: 'Agency', price: 499, credits: 500, platforms: 10, features: ['500 AI campaigns/mo', 'White-label', 'API access', 'Multi-workspace', 'Dedicated Slack', 'Custom AI training'], cta: 'Go Agency' },
+const team = [
+  ['AI SEO Specialist', 'Google, AI search, voice search, video search, local search.'],
+  ['AI Receptionist', 'Lead capture, reminders, appointment requests, and instant follow-up.'],
+  ['AI Content Creator', 'Social posts, short-video ideas, blogs, Google posts, and FAQs.'],
+  ['AI Reputation Manager', 'Review requests, review responses, trust-building actions.'],
+  ['AI Ads Specialist', 'Google Ads, Meta campaigns, retargeting, and continuous improvement.'],
+  ['AI Analytics Manager', 'Daily signals, weekly reports, risks, opportunities, and next actions.'],
 ]
 
-const STATS = [
-  { value: '< 60s', label: 'Time to launch campaigns' },
-  { value: '10x', label: 'Faster than hiring an agency' },
-  { value: '$3', label: 'Avg cost per lead (vs $12 industry)' },
-  { value: '10', label: 'Platforms. One system.' },
+const process = [
+  ['Week 1', 'We audit your website, Google profile, competitors, reviews, social presence, and missed lead paths.'],
+  ['Week 2', 'Your website, lead capture, follow-up, review, content, and local SEO actions start going live.'],
+  ['Week 3+', 'You get a dashboard and weekly growth actions focused on leads, appointments, reviews, rankings, and revenue signals.'],
 ]
 
 export default function Landing() {
   return (
-    <div style={{ background: '#0a0a1a', minHeight: '100vh', color: '#e2e8f0' }}>
-      {/* Nav */}
-      <nav style={{ borderBottom: '1px solid #1a1a35', padding: '1rem 2rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, background: 'rgba(10,10,26,0.95)', backdropFilter: 'blur(12px)', zIndex: 50 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'linear-gradient(135deg,#6366f1,#4f46e5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Zap size={18} color="white" />
-          </div>
-          <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>AILeadGen</span>
+    <div style={{ minHeight: '100vh', background: '#080812', color: '#f1f5f9' }}>
+      <nav style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 2rem', borderBottom: '1px solid #1a1a35', background: 'rgba(8,8,18,0.94)', position: 'sticky', top: 0, zIndex: 20 }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#6366f1', display: 'grid', placeItems: 'center' }}><Zap size={18} /></div>
+          <strong>WebCrew AI</strong>
         </div>
-        <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
-          {['Features', 'Pricing', 'Docs'].map(l => (
-            <a key={l} href={`#${l.toLowerCase()}`} style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem' }}>{l}</a>
-          ))}
-        </div>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <Link to="/login" style={{ padding: '0.5rem 1.2rem', borderRadius: 8, border: '1px solid #2a2a4a', color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem' }}>Log in</Link>
-          <Link to="/register" style={{ padding: '0.5rem 1.2rem', borderRadius: 8, background: '#6366f1', color: 'white', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600 }}>Get Started Free</Link>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <Link to="/login" style={ghost}>Log in</Link>
+          <Link to="/register" style={primary}>Get Free Audit</Link>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section style={{ padding: '5rem 2rem 4rem', textAlign: 'center', maxWidth: 860, margin: '0 auto' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 999, padding: '4px 16px', marginBottom: '1.5rem', fontSize: '0.8rem', color: '#818cf8' }}>
-          <Star size={12} /> Powered by Gemini 2.5 Flash · Open Source
-        </div>
-        <h1 style={{ fontSize: 'clamp(2.5rem,6vw,4rem)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-1px', marginBottom: '1.5rem' }}>
-          No leads =<br />
-          <span style={{ background: 'linear-gradient(135deg,#6366f1,#818cf8,#c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>No business.</span>
-          <br />Solved.
-        </h1>
-        <p style={{ fontSize: '1.2rem', color: '#94a3b8', marginBottom: '2.5rem', maxWidth: 600, margin: '0 auto 2.5rem' }}>
-          Give us your URL or description. Get a brand kit, landing page, ad campaigns, organic post schedule, and lead pipeline — in under 60 seconds.
-        </p>
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link to="/register" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0.8rem 2rem', borderRadius: 10, background: '#6366f1', color: 'white', textDecoration: 'none', fontWeight: 700, fontSize: '1rem', boxShadow: '0 0 30px rgba(99,102,241,0.4)' }}>
-            Start Free — Launch in 60s <ArrowRight size={18} />
-          </Link>
-          <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0.8rem 2rem', borderRadius: 10, border: '1px solid #2a2a4a', color: '#e2e8f0', textDecoration: 'none', fontWeight: 600 }}>
-            See Live Demo
-          </Link>
-        </div>
+      <main>
+        <section style={{ maxWidth: 1120, margin: '0 auto', padding: '5rem 2rem 3rem', display: 'grid', gridTemplateColumns: '1.15fr 0.85fr', gap: '2rem', alignItems: 'center' }}>
+          <div>
+            <div style={eyebrow}><FileSearch size={14} /> Free Growth Audit for Local Businesses</div>
+            <h1 style={{ fontSize: 'clamp(2.6rem,6vw,5rem)', lineHeight: 1.02, fontWeight: 950, margin: '1rem 0 1.2rem' }}>
+              Stop Losing Customers While You Sleep
+            </h1>
+            <p style={{ color: '#cbd5e1', fontSize: '1.18rem', lineHeight: 1.65, maxWidth: 680 }}>
+              WebCrew AI builds your website, answers and follows up with customers, and runs daily growth systems that bring more leads, appointments, reviews, and visibility.
+            </p>
+            <p style={{ color: '#94a3b8', lineHeight: 1.7, maxWidth: 650, marginTop: 12 }}>
+              No waitlist. No survey. We start with a free audit showing missed leads, competitor gaps, and the fastest opportunities to grow.
+            </p>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: '1.6rem' }}>
+              <Link to="/register" style={{ ...primary, padding: '0.9rem 1.25rem' }}>Get My Free AI Growth Audit <ArrowRight size={18} /></Link>
+              <a href="#how" style={{ ...ghost, padding: '0.9rem 1.25rem' }}>See How It Works</a>
+            </div>
+          </div>
+          <div style={{ background: '#111128', border: '1px solid #25254a', borderRadius: 12, padding: '1.2rem' }}>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 900, marginBottom: 12 }}>Your AI Growth Team works 24/7</h2>
+            {['Answers customer inquiries', 'Follows up missed leads', 'Improves Google and AI search visibility', 'Creates content ideas', 'Requests reviews', 'Sends weekly growth reports'].map(item => (
+              <div key={item} style={checkRow}><Check size={16} color="#4ade80" />{item}</div>
+            ))}
+          </div>
+        </section>
 
-        {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '1rem', marginTop: '4rem' }}>
-          {STATS.map(s => (
-            <div key={s.label} style={{ background: '#111128', border: '1px solid #1a1a35', borderRadius: 12, padding: '1.2rem' }}>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#818cf8' }}>{s.value}</div>
-              <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 4 }}>{s.label}</div>
+        <section style={{ maxWidth: 1120, margin: '0 auto', padding: '1rem 2rem 3rem', display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '1rem' }}>
+          {pillars.map(({ icon: Icon, title, text }) => (
+            <div key={title} style={card}>
+              <Icon size={24} color="#818cf8" />
+              <h3 style={cardTitle}>{title}</h3>
+              <p style={cardText}>{text}</p>
             </div>
           ))}
-        </div>
-      </section>
+        </section>
 
-      {/* Flow diagram */}
-      <section style={{ padding: '3rem 2rem', maxWidth: 900, margin: '0 auto' }}>
-        <div style={{ background: '#111128', border: '1px solid #1a1a35', borderRadius: 16, padding: '2rem', fontFamily: 'monospace', fontSize: '0.85rem', color: '#94a3b8' }}>
-          <div style={{ color: '#6366f1', marginBottom: '0.5rem' }}>POST /api/v1/generate/</div>
-          {['BrandExtractorAgent    → scrapes URL, builds brand kit JSON', 'CreativeGeneratorAgent → A/B social posts + ad copy + UGC briefs', 'LandingPageBuilderAgent→ full HTML landing page + Stripe checkout', 'CampaignLauncherAgent  → Meta/Google/LinkedIn/TikTok campaigns live', 'PostSchedulerAgent     → optimal-time organic post calendar'].map((l, i) => (
-            <div key={i} style={{ padding: '0.3rem 0', display: 'flex', gap: 12 }}>
-              <span style={{ color: '#4ade80' }}>└─</span>
-              <span>{l}</span>
-            </div>
-          ))}
-          <div style={{ marginTop: '1rem', color: '#4ade80' }}>✓ Status: complete · 5 steps · 0 errors · 47s</div>
-        </div>
-      </section>
+        <section id="how" style={{ maxWidth: 1120, margin: '0 auto', padding: '3rem 2rem' }}>
+          <h2 style={sectionTitle}>What Happens When You Join WebCrew AI?</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '1rem', marginTop: '1.4rem' }}>
+            {process.map(([week, text]) => <div key={week} style={card}><div style={{ color: '#818cf8', fontWeight: 900 }}>{week}</div><p style={cardText}>{text}</p></div>)}
+          </div>
+        </section>
 
-      {/* Features */}
-      <section id="features" style={{ padding: '4rem 2rem', maxWidth: 1100, margin: '0 auto' }}>
-        <h2 style={{ textAlign: 'center', fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem' }}>Everything in one system</h2>
-        <p style={{ textAlign: 'center', color: '#64748b', marginBottom: '3rem' }}>No more 10 different tools. No more agency invoices.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1.5rem' }}>
-          {FEATURES.map(({ icon: Icon, title, desc }) => (
-            <div key={title} style={{ background: '#111128', border: '1px solid #1a1a35', borderRadius: 12, padding: '1.5rem' }}>
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-                <Icon size={20} color="#818cf8" />
-              </div>
-              <h3 style={{ fontWeight: 700, marginBottom: 8 }}>{title}</h3>
-              <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.6 }}>{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section style={{ maxWidth: 1120, margin: '0 auto', padding: '2rem' }}>
+          <h2 style={sectionTitle}>Meet Your AI Growth Team</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '1rem', marginTop: '1.4rem' }}>
+            {team.map(([title, text]) => <div key={title} style={card}><Bot size={20} color="#818cf8" /><h3 style={cardTitle}>{title}</h3><p style={cardText}>{text}</p></div>)}
+          </div>
+        </section>
 
-      {/* Pricing */}
-      <section id="pricing" style={{ padding: '4rem 2rem', maxWidth: 1000, margin: '0 auto' }}>
-        <h2 style={{ textAlign: 'center', fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem' }}>Simple pricing</h2>
-        <p style={{ textAlign: 'center', color: '#64748b', marginBottom: '3rem' }}>vs $5,000/mo agency. Cancel anytime.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1.5rem' }}>
-          {PLANS.map(p => (
-            <div key={p.name} style={{ background: p.popular ? 'rgba(99,102,241,0.08)' : '#111128', border: `1px solid ${p.popular ? '#6366f1' : '#1a1a35'}`, borderRadius: 16, padding: '2rem', position: 'relative' }}>
-              {p.popular && <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: '#6366f1', color: 'white', borderRadius: 999, padding: '2px 16px', fontSize: '0.75rem', fontWeight: 700 }}>MOST POPULAR</div>}
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 8 }}>{p.name}</div>
-              <div style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: 4 }}>${p.price}<span style={{ fontSize: '1rem', color: '#64748b', fontWeight: 400 }}>/mo</span></div>
-              <div style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: '1.5rem' }}>{p.credits} AI campaigns · {p.platforms} platforms</div>
-              {p.features.map(f => (
-                <div key={f} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 8 }}>
-                  <Check size={14} color="#4ade80" style={{ marginTop: 3, flexShrink: 0 }} />
-                  <span style={{ fontSize: '0.875rem', color: '#94a3b8' }}>{f}</span>
-                </div>
-              ))}
-              <Link to="/register" style={{ display: 'block', textAlign: 'center', marginTop: '1.5rem', padding: '0.7rem', borderRadius: 8, background: p.popular ? '#6366f1' : 'transparent', border: p.popular ? 'none' : '1px solid #2a2a4a', color: 'white', textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem' }}>
-                {p.cta}
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section style={{ padding: '4rem 2rem', textAlign: 'center' }}>
-        <div style={{ background: 'linear-gradient(135deg,rgba(99,102,241,0.15),rgba(139,92,246,0.1))', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 20, padding: '3rem 2rem', maxWidth: 600, margin: '0 auto' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem' }}>Ready to fill your pipeline?</h2>
-          <p style={{ color: '#94a3b8', marginBottom: '2rem' }}>Join businesses using AI to generate leads 24/7, on autopilot.</p>
-          <Link to="/register" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '0.9rem 2.5rem', borderRadius: 10, background: '#6366f1', color: 'white', textDecoration: 'none', fontWeight: 700, fontSize: '1.05rem', boxShadow: '0 0 40px rgba(99,102,241,0.4)' }}>
-            Start Free Today <ArrowRight size={20} />
-          </Link>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer style={{ borderTop: '1px solid #1a1a35', padding: '2rem', textAlign: 'center', color: '#334155', fontSize: '0.85rem' }}>
-        AILeadGenSystem · Open Source · Built by Pavan Harati
-      </footer>
+        <section style={{ maxWidth: 900, margin: '0 auto', padding: '3rem 2rem 5rem', textAlign: 'center' }}>
+          <div style={{ ...card, padding: '2rem' }}>
+            <Star size={28} color="#f59e0b" />
+            <h2 style={{ fontSize: '2rem', fontWeight: 950, margin: '0.8rem 0' }}>Ready to Put AI to Work for Your Business?</h2>
+            <p style={{ color: '#cbd5e1', lineHeight: 1.7, maxWidth: 680, margin: '0 auto 1.4rem' }}>
+              Get your free AI Growth Audit and discover how many leads you may be missing, why competitors outrank you, and what can be automated immediately.
+            </p>
+            <Link to="/register" style={{ ...primary, padding: '0.9rem 1.25rem' }}><CalendarCheck size={18} /> Claim My Free AI Growth Audit</Link>
+          </div>
+        </section>
+      </main>
     </div>
   )
 }
+
+const primary = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#6366f1', color: 'white', border: 'none', borderRadius: 8, padding: '0.62rem 1rem', textDecoration: 'none', fontWeight: 850 }
+const ghost = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'transparent', border: '1px solid #2a2a4a', color: '#cbd5e1', borderRadius: 8, padding: '0.62rem 1rem', textDecoration: 'none', fontWeight: 800 }
+const eyebrow = { display: 'inline-flex', alignItems: 'center', gap: 8, color: '#c7d2fe', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.28)', borderRadius: 999, padding: '0.32rem 0.8rem', fontSize: '0.84rem', fontWeight: 850 }
+const card = { background: '#111128', border: '1px solid #1a1a35', borderRadius: 12, padding: '1.15rem' }
+const cardTitle = { marginTop: 12, marginBottom: 8, fontWeight: 900, fontSize: '1rem' }
+const cardText = { color: '#94a3b8', lineHeight: 1.6, fontSize: '0.92rem' }
+const checkRow = { display: 'flex', gap: 8, alignItems: 'center', color: '#cbd5e1', padding: '0.55rem 0', borderBottom: '1px solid #1a1a35' }
+const sectionTitle = { fontSize: 'clamp(1.6rem,3vw,2.2rem)', fontWeight: 950, textAlign: 'center' }

@@ -24,6 +24,7 @@ tools/*/node_modules/
 # Logs
 *.log
 /tmp/
+generated/
 
 # macOS
 .DS_Store
@@ -34,3 +35,7 @@ landing.png
 
 # Watchdog logs
 logs/*.log
+logs/*.json
+
+# Generated AI images (binary, runtime)
+static/images/

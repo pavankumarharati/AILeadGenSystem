@@ -82,7 +82,7 @@ Website content:
 Return complete JSON brand kit."""
 
         messages = [{"role": "user", "content": prompt}]
-        raw = self._call(messages, SYSTEM)
+        raw = await self._acall(messages, SYSTEM)
 
         try:
             # extract JSON block if wrapped in markdown

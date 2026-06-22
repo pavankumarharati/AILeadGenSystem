@@ -1,10 +1,12 @@
 from celery import Celery
 import os
 
+redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+
 celery_app = Celery(
     "leadgen",
-    broker=os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/1"),
-    backend=os.environ.get("CELERY_RESULT_BACKEND", "redis://localhost:6379/2"),
+    broker=os.environ.get("CELERY_BROKER_URL", redis_url),
+    backend=os.environ.get("CELERY_RESULT_BACKEND", redis_url),
     include=["pipelines.tasks"],
 )
 

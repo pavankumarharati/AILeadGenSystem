@@ -1,7 +1,6 @@
 from sqlalchemy import Column, String, JSON, Boolean, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
-from models.base import Base, TimestampMixin
+from models.base import Base, TimestampMixin, GUID
 
 
 class Workspace(Base, TimestampMixin):
@@ -10,9 +9,13 @@ class Workspace(Base, TimestampMixin):
 
     name = Column(String(255), nullable=False)
     owner_email = Column(String(255), nullable=False)
-    plan = Column(String(50), default="plus")  # plus | pro | ultra
-    credits_remaining = Column(String(10), default="100")
+    plan = Column(String(50), default="starter")  # starter | pro | agency
+    credits_remaining = Column(String(10), default="50")
     is_active = Column(Boolean, default=True)
+    subscription_status = Column(String(50), default="trialing")  # trialing | active | past_due | cancelled
+    stripe_customer_id = Column(String(255), nullable=True)
+    stripe_subscription_id = Column(String(255), nullable=True)
+    stripe_price_id = Column(String(255), nullable=True)
 
     brand_kits = relationship("BrandKit", back_populates="workspace", cascade="all, delete-orphan")
     projects = relationship("Project", back_populates="workspace", cascade="all, delete-orphan")
@@ -22,7 +25,7 @@ class BrandKit(Base, TimestampMixin):
     """Extracted brand identity — heart of Vibiz-style flow."""
     __tablename__ = "brand_kits"
 
-    workspace_id = Column(UUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=False)
+    workspace_id = Column(GUID(), ForeignKey("workspaces.id"), nullable=False)
     source_url = Column(String(2048))
     source_description = Column(String(2000))
 
@@ -53,8 +56,8 @@ class Project(Base, TimestampMixin):
     """One campaign run — brand + creatives + campaigns + schedule."""
     __tablename__ = "projects"
 
-    workspace_id = Column(UUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=False)
-    brand_kit_id = Column(UUID(as_uuid=True), ForeignKey("brand_kits.id"))
+    workspace_id = Column(GUID(), ForeignKey("workspaces.id"), nullable=False)
+    brand_kit_id = Column(GUID(), ForeignKey("brand_kits.id"))
     name = Column(String(255), nullable=False)
     status = Column(String(50), default="draft")  # draft | generating | live | paused | complete
     budget_usd = Column(String(20), default="500")

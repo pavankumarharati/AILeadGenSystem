@@ -5,6 +5,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
+import Outbound from './pages/Outbound'
 import Generate from './pages/Generate'
 import Leads from './pages/Leads'
 import Campaigns from './pages/Campaigns'
@@ -34,6 +35,9 @@ function App() {
 
           <Route path="/dashboard" element={
             <PrivateRoute><Layout><Dashboard /></Layout></PrivateRoute>
+          } />
+          <Route path="/outbound" element={
+            <PrivateRoute><Layout><Outbound /></Layout></PrivateRoute>
           } />
           <Route path="/generate" element={
             <PrivateRoute><Layout><Generate /></Layout></PrivateRoute>
